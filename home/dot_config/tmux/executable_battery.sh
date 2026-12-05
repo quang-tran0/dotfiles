@@ -21,4 +21,4 @@ if [ "$1" = flat ]; then
   printf '#[fg=#11111b,bg=%s,bold] %s #[fg=#cdd6f4,bg=#313244,nobold] %s%% #[default] ' "$c" "$icon" "$cap"
   exit 0
 fi
-printf '#[fg=%s,bg=default]#[fg=#11111b,bg=%s,bold]%s #[fg=#cdd6f4,bg=#313244,nobold] %s%%#[fg=#313244,bg=default] ' "$c" "$c" "$icon" "$cap"
+printf '#[fg=%s,bg=default]#[fg=#11111b,bg=%s,bold]%s #[fg=#cdd6f4,bg=#313244,nobold] %s%%#[fg=#313244,bg=default]#[fg=#45475a,bg=default]╌' "$c" "$c" "$icon" "$cap"

@@ -311,5 +311,5 @@ toggle do not disturb=none,none,Toggle do not disturb
 [services][brave-browser.desktop]
 new-window=Meta+B
 
-[services][org.kde.konsole.desktop]
-_launch=Ctrl+Alt+T\tMeta+T
+[services][kitty.desktop]
+_launch=Meta+T
