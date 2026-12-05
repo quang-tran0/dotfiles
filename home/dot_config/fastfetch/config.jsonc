@@ -1,147 +1,122 @@
 {
     "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
     "logo": {
+        "type": "kitty-icat",
         "source": "~/.config/fastfetch/png/arch.png",
-        "height": 19,
+        "height": 16,
+        "width": 41,
+        "preserveAspectRatio": true,
         "padding": {
-            "top": 2,
-            "left": 1,
-            "right": 1
+            "top": 1,
+            "left": 2,
+            "right": 6
         }
     },
     "display": {
         "separator": "",
         "key": {
-            "width": 18
+            "width": 13
+        },
+        "color": {
+            "output": "38;2;205;214;244"
+        },
+        "percent": {
+            "type": [
+                "num",
+                "num-color"
+            ],
+            "color": {
+                "green": "38;2;166;227;161",
+                "yellow": "38;2;249;226;175",
+                "red": "38;2;243;139;168"
+            }
         }
     },
     "modules": [
         "break",
         {
-            "type": "custom",
-            "format": "\u001b[0;33m······\u001b[1;31m 󰊠 \u001b[1;35m󰊠 \u001b[1;36m󰊠 \u001b[0;33m    \u001b[1;33m󰮯 \u001b[0;33m·······\u001b[1;96mTERMINALLY \u001b[1;94mONLINE \u001b[0;33m············"
+            "type": "title",
+            "format": "{#1;38;2;203;166;247}{user-name}{#38;2;108;112;134}@{#1;38;2;137;180;250}{host-name}"
         },
         {
             "type": "custom",
-            "format": "┌──────────────────────────────────────────────────────┐"
+            "format": "{#38;2;69;71;90}──────────────────────────────────"
         },
         {
             "type": "os",
-            "key": "    OS",
-            "keyColor": "red",
-            "format": "{3}"
+            "key": "󰣇  os",
+            "keyColor": "38;2;137;180;250",
+            "format": "{pretty-name}"
         },
         {
             "type": "kernel",
-            "key": "    Kernel",
-            "keyColor": "red",
-            "format": "{2}"
+            "key": "󰌽  kernel",
+            "keyColor": "38;2;137;180;250",
+            "format": "{sysname}{#38;2;108;112;134} 󰔰 {#38;2;205;214;244}{release}"
         },
+        "break",
         {
-            "type": "packages",
-            "key": "  󰏖  Packages",
-            "keyColor": "red",
-            "format": "󰮯 {pacman}   {flatpak-all}"
-        },
-        {
-            "type": "display",
-            "key": "  󰍹  Display",
-            "keyColor": "green",
-            "format": "{1}x{2} {3}Hz"
+            "type": "de",
+            "key": "󰧨  de",
+            "keyColor": "38;2;203;166;247",
+            "format": "{pretty-name}{#38;2;108;112;134} 󰔰 {#38;2;205;214;244}{version}"
         },
         {
             "type": "wm",
-            "key": "  󰨇  WM",
-            "keyColor": "green",
-            "format": "{2} {5}"
-        },
-        {
-            "type": "de",
-            "key": "  󰧨  DE",
-            "keyColor": "green",
-            "format": "{2} 󰔰 {3}"
-        },
-        {
-            "type": "theme",
-            "key": "  󰏘  Theme",
-            "keyColor": "yellow",
-            "format": "{2}"
-        },
-        {
-            "type": "icons",
-            "key": "  󰉋  Icons",
-            "keyColor": "yellow",
-            "format": "{2}"
-        },
-        {
-            "type": "terminal",
-            "key": "  󰆍  Terminal",
-            "keyColor": "cyan",
-            "format": "{5} 󰔰 {6}"
+            "key": "  wm",
+            "keyColor": "38;2;203;166;247",
+            "format": "{pretty-name}{#38;2;108;112;134} 󰔰 {#38;2;205;214;244}{protocol-name}"
         },
         {
             "type": "command",
-            "key": "  󰞷  Shell",
-            "keyColor": "cyan",
-            "text": "echo $SHELL | awk -F/ '{print $NF}'"
+            "key": "  term",
+            "keyColor": "38;2;203;166;247",
+            "text": "A='\\033[38;2;108;112;134m 󰔰 \\033[38;2;205;214;244m'\nn=; v=\n[ -n \"$TMUX\" ] && { t=$(tmux display -p '#{client_termtype}' 2>/dev/null); n=${t%%(*}; v=${t#*(}; v=${v%)}; [ \"$n\" = \"$t\" ] && v=; }\nif [ -n \"$n\" ]; then :\nelif [ -n \"$KITTY_WINDOW_ID\" ]; then n=kitty; v=$(kitty --version | cut -d' ' -f2)\nelif [ -n \"$KONSOLE_VERSION\" ]; then n=Konsole; k=$KONSOLE_VERSION; v=\"$(echo $k | cut -c1-2).$(echo $k | cut -c3-4).$(echo $k | cut -c5- | sed 's/^0//')\"\nelse n=${TERM_PROGRAM:-$TERM}; v=${TERM_PROGRAM_VERSION:-}; fi\nprintf '%s' \"$n\"; [ -n \"$v\" ] && printf \"$A%s\" \"$v\"; true"
         },
         {
-            "type": "custom",
-            "format": "└──────────────────────────────────────────────────────┘"
+            "type": "shell",
+            "key": "  shell",
+            "keyColor": "38;2;203;166;247",
+            "format": "{pretty-name}{#38;2;108;112;134} 󰔰 {#38;2;205;214;244}{version}"
         },
-        {
-            "type": "custom",
-            "format": "┌──────────────────────────────────────────────────────┐"
-        },
+        "break",
         {
             "type": "cpu",
-            "key": "    CPU",
-            "keyColor": "blue",
-            "format": "{1}"
+            "key": "  cpu",
+            "keyColor": "38;2;250;179;135",
+            "format": "{name}"
         },
         {
             "type": "gpu",
-            "key": "  󰢮  GPU",
-            "keyColor": "blue",
-            "format": "{1} Radeon Vega Series"
+            "key": "󰢮  gpu",
+            "keyColor": "38;2;250;179;135",
+            "format": "{vendor} {name}",
+            "hideType": "integrated"
         },
         {
             "type": "memory",
-            "key": "    Memory",
-            "keyColor": "cyan",
-            "format": "{1} / {2} {3}"
+            "key": "󰍛  memory",
+            "keyColor": "38;2;166;227;161",
+            "format": "{used} / {total}  {percentage}"
         },
         {
             "type": "disk",
-            "key": "  󰋊  Disk",
-            "keyColor": "cyan",
-            "format": "{1} / {2} {3}"
+            "key": "󰋊  disk",
+            "keyColor": "38;2;166;227;161",
+            "folders": "/",
+            "format": "{size-used} / {size-total}  {size-percentage}"
         },
         {
-            "type": "initsystem",
-            "key": "  󱓞  Init",
-            "keyColor": "magenta",
-            "format": "{1} 󰔰 {3}"
+            "type": "battery",
+            "key": "󰁹  battery",
+            "keyColor": "38;2;166;227;161",
+            "format": "{capacity}  {#38;2;166;173;200}{status}"
         },
         {
             "type": "command",
-            "key": "    \u001b[9;31msystemd\u001b[0m",
-            "keyColor": "magenta",
-            "text": "echo \"$(($(($(date +%s) - $(stat -c %W /))) / 86400 )) days liberated\""
-        },
-        {
-            "type": "uptime",
-            "key": "  󰅐  Uptime",
-            "keyColor": "magenta"
-        },
-        {
-            "type": "custom",
-            "format": "└──────────────────────────────────────────────────────┘"
-        },
-        {
-            "type": "colors",
-            "symbol": "circle"
-        },
-        "break"
+            "key": "󰃰  os age",
+            "keyColor": "38;2;245;194;231",
+            "text": "b=$(stat -c %W /); d=$(( ($(date +%s) - b) / 86400 )); printf '%s days\\033[38;2;108;112;134m 󰔰 \\033[38;2;205;214;244m%s' \"$d\" \"$(date -d @$b +%d/%m/%Y)\""
+        }
     ]
 }
