@@ -119,4 +119,5 @@ fi
 # export ARCHFLAGS="-arch $(uname -m)"
 eval "$(zoxide init --cmd cd zsh)"
 
+tmux
 fastfetch
