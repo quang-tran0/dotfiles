@@ -1,7 +1,13 @@
 #!/bin/bash
 
+# packages.txt nằm ở gốc repo, ngoài thư mục source (.chezmoiroot = home)
 CHEZMOI_DIR="$(chezmoi source-path)"
-packages_file="$CHEZMOI_DIR/packages.txt"
+packages_file="$(dirname "$CHEZMOI_DIR")/packages.txt"
+
+if [ ! -f "$packages_file" ]; then
+    echo "Không tìm thấy $packages_file"
+    exit 1
+fi
 
 helper=$(command -v paru || command -v yay)
 
