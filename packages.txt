@@ -43,4 +43,3 @@ pacman-contrib
 qt6-tools
 kate
 gnome-text-editor
-unityhub

@@ -1,6 +1,7 @@
 "$schema" = "https://starship.rs/config-schema.json"
 
-add_newline = true
+# Dòng trống trước prompt do ~/.zshrc tự in (bỏ qua prompt đầu tiên vì tmux đã chừa 1 dòng)
+add_newline = false
 scan_timeout = 30
 command_timeout = 1000
 palette = "catppuccin_frappe"

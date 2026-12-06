@@ -101,6 +101,24 @@ if command -v starship >/dev/null 2>&1; then
 	eval "$(starship init zsh)"
 fi
 
+# In 1 dòng trống trước mỗi prompt, trừ khi prompt nằm ở dòng trên cùng
+# (prompt đầu tiên, hoặc ngay sau `clear`/`reset`).
+# Thay cho add_newline của starship; tmux đã chừa sẵn 1 dòng dưới thanh trạng thái.
+# Ctrl+L vẽ lại prompt mà không qua precmd nên tự nhiên đã không có dòng trống.
+_prompt_newline_skip=1
+_prompt_newline_preexec() {
+	[[ $1 == (clear|reset)(| *) ]] && _prompt_newline_skip=1
+}
+_prompt_newline() {
+	if (( _prompt_newline_skip )); then
+		_prompt_newline_skip=0
+	else
+		print
+	fi
+}
+preexec_functions+=(_prompt_newline_preexec)
+precmd_functions+=(_prompt_newline)
+
 # User configuration
 
 # export MANPATH="/usr/local/man:$MANPATH"
