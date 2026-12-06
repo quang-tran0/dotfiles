@@ -29,34 +29,9 @@ fi
 # ===================================
 # Chezmoi wrapper
 # ===================================
+# `push` không cần wrapper: chezmoi đã có lệnh native.
 chezmoi() {
     case "$1" in
-        push)
-            if command chezmoi push --help &>/dev/null; then
-                echo -e "\033[1;33m[WARNING] Chezmoi đã có lệnh 'push' native! Đang chuyển sang lệnh hệ thống...\033[0m"
-                command chezmoi "$@"
-            else
-                shift
-                local msg="${1:-Update dotfiles}"
-
-                # Re-add managed files nếu target state đã thay đổi
-                if [ -n "$(command chezmoi status)" ]; then
-                    echo "Chezmoi changes detected. Re-adding managed files..."
-                    command chezmoi re-add
-                fi
-
-                # Kiểm tra source repo có thay đổi cần commit không
-                if [ -n "$(command chezmoi git -- status --porcelain)" ]; then
-                    echo "Git changes detected. Committing..."
-
-                    command chezmoi git -- add -A &&
-                        command chezmoi git -- commit -m "$msg" &&
-                        command chezmoi git -- push -u origin main
-                else
-                    echo "No changes to push."
-                fi
-            fi
-            ;;
         pull)
             if command chezmoi pull --help &>/dev/null; then
                 echo -e "\033[1;33m[WARNING] Chezmoi đã có lệnh 'pull' native! Đang chuyển sang lệnh hệ thống...\033[0m"
@@ -110,23 +85,8 @@ chezmoi-root() {
     local root_dir="${CHEZMOI_ROOT_DIR:-$HOME/.local/share/chezmoi/root}"
     local config_file="$HOME/.config/chezmoi/root.toml"
 
+    # `push` không cần wrapper: rơi xuống nhánh `*` → `sudo chezmoi push --config ...`
     case "$1" in
-        push)
-            # Kiểm tra xem chezmoi đã có lệnh `push` native chưa
-            if command chezmoi push --help &>/dev/null; then
-                echo -e "\033[1;33m[WARNING] Chezmoi-root đã có lệnh 'push' native! Đang chuyển sang lệnh hệ thống...\033[0m"
-                sudo chezmoi "$@" --config "$config_file"
-            else
-                shift # Bỏ tham số "push"
-                local msg="${1:-Update dotfiles}"
-                cd "$root_dir" && \
-                    command git add . && \
-                    command git commit -m "$msg" && \
-                    command git push -u origin main
-                cd ~
-            fi
-            ;;
-
         pull)
             if command chezmoi-root pull --help &>/dev/null; then
                 echo -e "\033[1;33m[WARNING] Chezmoi-root đã có lệnh 'pull' native! Đang chuyển sang lệnh hệ thống...\033[0m"
