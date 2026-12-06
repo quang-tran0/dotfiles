@@ -34,4 +34,5 @@ fi
 echo "Missing dependencies:"
 printf '  - %s\n' "${missing[@]}"
 
-"$helper" -S --needed --noconfirm "${missing[@]}"
+# --sudoloop: paru/yay tự giữ sudo trong lúc build gói AUR lâu, không hỏi lại mật khẩu giữa chừng
+"$helper" -S --needed --noconfirm --sudoloop "${missing[@]}"
