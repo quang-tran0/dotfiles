@@ -40,3 +40,7 @@ dolphin
 tree-sitter-cli
 ripgrep
 pacman-contrib
+qt6-tools
+kate
+gnome-text-editor
+unityhub

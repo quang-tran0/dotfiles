@@ -41,7 +41,7 @@ crust = "#232634"
 disabled = false
 style = "bold sky"
 format = "[$symbol]($style) "
-symbols = { Arch = "", Debian = "", Fedora = "", Linux = "", Macos = "", Ubuntu = "", Windows = "" }
+symbols = { Arch = "", CachyOS = "", Debian = "", Fedora = "", Linux = "", Macos = "", Ubuntu = "", Windows = "" }
 
 [shell]
 disabled = false
