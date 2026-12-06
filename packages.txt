@@ -18,7 +18,6 @@ noto-fonts-emoji
 os-prober
 pipewire
 pipewire-alsa
-pipewire-jack
 pipewire-pulse
 reflector
 spotify
@@ -35,11 +34,8 @@ kwalletmanager
 archlinux-xdg-menu
 kservice
 zenity
-noctalia
 okular
-nautilus
 dolphin
-gnome-text-editor
 tree-sitter-cli
 ripgrep
 pacman-contrib

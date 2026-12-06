@@ -1,8 +1,10 @@
 #!/bin/bash
 
-# packages.txt nằm ở gốc repo, ngoài thư mục source (.chezmoiroot = home)
-CHEZMOI_DIR="$(chezmoi source-path)"
-packages_file="$(dirname "$CHEZMOI_DIR")/packages.txt"
+# packages.txt nằm ở gốc repo, ngoài thư mục source (.chezmoiroot = home).
+# Không gọi `chezmoi` ở đây: trong lúc apply, chezmoi đang giữ khoá state nên lệnh con sẽ bị treo.
+# CHEZMOI_WORKING_TREE do chezmoi truyền vào; khi chạy tay thì lấy theo vị trí script.
+repo_root="${CHEZMOI_WORKING_TREE:-$(git -C "$(dirname "$0")" rev-parse --show-toplevel)}"
+packages_file="$repo_root/packages.txt"
 
 if [ ! -f "$packages_file" ]; then
     echo "Không tìm thấy $packages_file"
