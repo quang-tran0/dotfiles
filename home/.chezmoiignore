@@ -11,6 +11,7 @@
 .config/kglobalshortcutsrc
 .config/konsolerc
 .config/kwinrc
+.config/breezerc
 
 # Desktop application state
 .local/state/noctalia/**

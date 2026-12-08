@@ -1,0 +1,28 @@
+#!/bin/bash
+# chezmoi modify script cho ~/.config/breezerc
+# (System Settings → Window Decorations → Breeze → nút sửa: General / Shadows and Outline / Window-Specific Overrides)
+# chezmoi đưa nội dung hiện tại vào stdin, script in nội dung mới ra stdout.
+# KDE chỉ ghi những gì khác mặc định; shadow Large / 100% / đen là mặc định nên không cần ghi.
+
+set -euo pipefail
+
+tmp=$(mktemp)
+trap 'rm -f "$tmp"' EXIT
+cat > "$tmp"
+
+kwrite="$(command -v kwriteconfig6 || command -v kwriteconfig5 || true)"
+if [ -z "$kwrite" ]; then
+    # Không có KDE: trả nguyên nội dung cũ, không được in rỗng (sẽ xoá trắng file)
+    echo "Không có kwriteconfig6, giữ nguyên breezerc." >&2
+    cat "$tmp"
+    exit 0
+fi
+
+set_breeze() {
+    "$kwrite" --file "$tmp" --group "$1" --key "$2" "$3"
+}
+
+# Shadows and Outline → bỏ tick "Draw window outline"
+set_breeze Common OutlineEnabled false
+
+cat "$tmp"

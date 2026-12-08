@@ -1,0 +1,57 @@
+#!/bin/bash
+# chezmoi modify script cho ~/.config/kwinrc (KWin: desktop ảo, hiệu ứng, Night Color...)
+# chezmoi đưa nội dung hiện tại vào stdin, script in nội dung mới ra stdout.
+# Chỉ quản lý các khoá bên dưới. Phần KWin tự sinh thì giữ nguyên, không đưa vào repo:
+#   - [Desktops] Id_N: UUID của từng desktop, KWin tự tạo khi có Number
+#   - [Tiling][<uuid desktop>][<uuid màn hình>]: layout tile cho từng cặp desktop × màn hình,
+#     UUID chỉ đúng trên máy này và mọc thêm mỗi khi cắm màn hình / thêm desktop
+# Lưu ý: chỉ ghi file, KWin đang chạy cần `qdbus6 org.kde.KWin /KWin reconfigure`
+# hoặc đăng xuất mới nhận.
+
+set -euo pipefail
+
+tmp=$(mktemp)
+trap 'rm -f "$tmp"' EXIT
+cat > "$tmp"
+
+kwrite="$(command -v kwriteconfig6 || command -v kwriteconfig5 || true)"
+if [ -z "$kwrite" ]; then
+    # Không có KDE: trả nguyên nội dung cũ, không được in rỗng (sẽ xoá trắng file)
+    echo "Không có kwriteconfig6, giữ nguyên kwinrc." >&2
+    cat "$tmp"
+    exit 0
+fi
+
+set_kwin() {
+    "$kwrite" --file "$tmp" --group "$1" --key "$2" "$3"
+}
+
+# --- Desktop ảo (System Settings → Virtual Desktops) ---
+set_kwin Desktops Number 9
+set_kwin Desktops Rows 1
+set_kwin Windows PerOutputVirtualDesktops true   # mỗi màn hình chuyển desktop riêng
+
+# --- Hiệu ứng cửa sổ (System Settings → Desktop Effects) ---
+set_kwin Plugins blurEnabled true
+set_kwin Plugins magiclampEnabled true            # thu nhỏ kiểu Magic Lamp
+set_kwin Plugins squashEnabled false              # tắt hiệu ứng thu nhỏ mặc định
+set_kwin Plugins translucencyEnabled true
+set_kwin Plugins wobblywindowsEnabled true
+
+# --- Night Color (System Settings → Night Light) ---
+set_kwin NightColor Active true
+set_kwin NightColor NightTemperature 4600
+
+# --- Màn hình ---
+set_kwin EdgeBarrier EdgeBarrier 0                # chuột qua màn hình khác không bị "vướng" ở mép
+set_kwin Xwayland Scale 1.5                       # scale cho app X11 (theo màn hình laptop này)
+
+# --- Bộ gõ trên Wayland (System Settings → Keyboard → Virtual Keyboard) ---
+# --type path: KDE ghi khoá đường dẫn thành InputMethod[$e]=... (giống khi chỉnh bằng GUI)
+"$kwrite" --file "$tmp" --group Wayland --key InputMethod --type path /usr/share/applications/org.fcitx.Fcitx5.desktop
+
+# --- Viền cửa sổ (System Settings → Window Decorations) ---
+set_kwin org.kde.kdecoration2 library org.kde.breeze
+set_kwin org.kde.kdecoration2 theme Breeze
+
+cat "$tmp"
