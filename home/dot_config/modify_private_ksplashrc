@@ -1,0 +1,23 @@
+#!/bin/bash
+# chezmoi modify script cho ~/.config/ksplashrc (System Settings → Splash Screen)
+# chezmoi đưa nội dung hiện tại vào stdin, script in nội dung mới ra stdout.
+# Theme được tải từ GitHub qua home/.chezmoiexternal.toml.
+
+set -euo pipefail
+
+tmp=$(mktemp)
+trap 'rm -f "$tmp"' EXIT
+cat > "$tmp"
+
+kwrite="$(command -v kwriteconfig6 || command -v kwriteconfig5 || true)"
+if [ -z "$kwrite" ]; then
+    # Không có KDE: trả nguyên nội dung cũ, không được in rỗng (sẽ xoá trắng file)
+    echo "Không có kwriteconfig6, giữ nguyên ksplashrc." >&2
+    cat "$tmp"
+    exit 0
+fi
+
+# Engine mặc định là KSplashQML nên KDE không ghi, chỉ cần Theme
+"$kwrite" --file "$tmp" --group KSplash --key Theme archsimpleblue
+
+cat "$tmp"

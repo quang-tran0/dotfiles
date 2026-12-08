@@ -1,0 +1,10 @@
+# Tài nguyên tải từ ngoài về khi `chezmoi apply` — repo dotfiles chỉ lưu link, không lưu file.
+# Ghim theo commit để máy nào cũng ra đúng một bản; muốn cập nhật thì đổi hash rồi apply.
+
+# Splash screen archsimpleblue (System Settings → Splash Screen)
+# Chọn dùng trong home/dot_config/modify_private_ksplashrc
+[".local/share/plasma/look-and-feel/archsimpleblue"]
+    type = "archive"
+    url = "https://github.com/kraken-afk/archsimpleblue-kde6/archive/5ff800e6ff88db0356af0187cc2db0753ea6b193.tar.gz"
+    stripComponents = 1
+    exact = true

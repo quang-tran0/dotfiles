@@ -16,6 +16,8 @@
 # Desktop application state
 .local/state/noctalia/**
 .local/share/konsole/**
+.local/share/plasma/**
+.config/ksplashrc
 .local/share/user-places.xbel
 
 # Workstation/x86-specific
