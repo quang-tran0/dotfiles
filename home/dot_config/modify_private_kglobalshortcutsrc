@@ -1,0 +1,78 @@
+#!/bin/bash
+# chezmoi modify script cho ~/.config/kglobalshortcutsrc (phím tắt toàn cục KDE)
+# chezmoi đưa nội dung hiện tại vào stdin, script in nội dung mới ra stdout.
+# Chỉ quản lý các phím tắt đã đổi khác mặc định; phần còn lại KDE tự sinh
+# (vd. [kwin][$InverseAction] hay bị KDE đảo thứ tự) nên giữ nguyên.
+#
+# Mỗi giá trị có dạng: <phím hiện tại>,<phím mặc định>,<tên hiển thị>
+#   - nhiều phím cho một hành động cách nhau bằng tab ($'...\t...')
+#   - "none" = không gán phím
+# Lưu ý: chỉ ghi file, KDE đang chạy cần đăng xuất / đăng nhập lại mới nhận.
+
+set -euo pipefail
+
+tmp=$(mktemp)
+trap 'rm -f "$tmp"' EXIT
+cat > "$tmp"
+
+kwrite="$(command -v kwriteconfig6 || command -v kwriteconfig5 || true)"
+if [ -z "$kwrite" ]; then
+    # Không có KDE: trả nguyên nội dung cũ, không được in rỗng (sẽ xoá trắng file)
+    echo "Không có kwriteconfig6, giữ nguyên kglobalshortcutsrc." >&2
+    cat "$tmp"
+    exit 0
+fi
+
+# set_sc <group> [<group con>] <tên hành động> <giá trị>
+set_sc() {
+    local groups=()
+    while [ $# -gt 2 ]; do groups+=(--group "$1"); shift; done
+    "$kwrite" --file "$tmp" "${groups[@]}" --key "$1" "$2"
+}
+
+# --- Phiên làm việc ---
+set_sc ksmserver "Halt Without Confirmation"     "Meta+U,none,Shut Down Without Confirmation"
+set_sc ksmserver "Log Out Without Confirmation"  "Meta+Shift+L,none,Log Out Without Confirmation"
+
+# --- Cửa sổ ---
+set_sc kwin "Window Close"    $'Alt+F4\tMeta+Q,Alt+F4,Close Window'
+set_sc kwin "Window Maximize" $'Meta+F\tMeta+PgUp,Meta+PgUp,Maximize Window'
+set_sc kwin "Edit Tiles"      "none,Meta+T,Toggle Tiles Editor"   # nhường Meta+T cho kitty
+
+# --- Desktop ảo: Meta+<số> chuyển desktop, Meta+Shift+<số> đưa cửa sổ sang ---
+# Phím mặc định của desktop 1–4 là Ctrl+F<n> / Meta+F<n>, từ 5 trở đi là none
+set_sc kwin "Switch to Desktop 1" $'Meta+1,Ctrl+F1\tMeta+F1,Switch to Desktop 1'
+set_sc kwin "Switch to Desktop 2" $'Meta+2,Ctrl+F2\tMeta+F2,Switch to Desktop 2'
+set_sc kwin "Switch to Desktop 3" $'Meta+3,Ctrl+F3\tMeta+F3,Switch to Desktop 3'
+set_sc kwin "Switch to Desktop 4" $'Meta+4,Ctrl+F4\tMeta+F4,Switch to Desktop 4'
+for n in 5 6 7 8 9; do
+    set_sc kwin "Switch to Desktop $n" "Meta+$n,none,Switch to Desktop $n"
+done
+# Meta+Shift+<số> được KDE ghi thành ký tự Shift tương ứng (bàn phím US)
+shifted=('' '!' '@' '#' '$' '%' '^' '&' '*' '(')
+for n in 1 2 3 4 5 6 7 8 9; do
+    set_sc kwin "Window to Desktop $n" "Meta+${shifted[$n]},none,Window to Desktop $n"
+done
+
+# --- Plasma ---
+# Tắt Meta+<số> mở app trên taskbar (đã dùng cho desktop ảo)
+for n in 1 2 3 4 5 6 7 8 9; do
+    set_sc plasmashell "activate task manager entry $n" "none,Meta+$n,Activate Task Manager Entry $n"
+done
+set_sc plasmashell "manage activities"  "none,Meta+Q,Show Activity Switcher"   # nhường Meta+Q cho đóng cửa sổ
+set_sc plasmashell "next activity"      "Meta+A,none,Walk through activities"
+set_sc plasmashell "previous activity"  "Meta+Shift+A,none,Walk through activities (Reverse)"
+set_sc plasmashell "clipboard_action"   "Meta+Ctrl+X,none,Toggle Automatic Popping Up of Action Menu"
+
+# Bỏ Meta+B khỏi đổi power profile (nhường cho Brave), chỉ giữ phím Battery
+set_sc org_kde_powerdevil "powerProfile" $'Battery,Battery\tMeta+B,Switch Power Profile'
+
+# --- App ---
+# Tắt phím tắt riêng của app Claude
+set_sc com.anthropic.Claude "166CC9DA2AC610859585085251132460-Ctrl+Alt+Space" "none,Ctrl+Alt+Space,Claude shortcut: Ctrl+Alt+Space"
+
+# Mở app (System Settings → Shortcuts → Add Application)
+set_sc services brave-browser.desktop "new-window" "Meta+B"
+set_sc services kitty.desktop         "_launch"    "Meta+T"
+
+cat "$tmp"

@@ -43,3 +43,6 @@ pacman-contrib
 qt6-tools
 kate
 gnome-text-editor
+
+# Theme KDE (chọn trong home/dot_config/modify_private_kdeglobals)
+fluent-icon-theme-git

@@ -1,0 +1,39 @@
+#!/bin/bash
+# chezmoi modify script cho ~/.config/kdeglobals
+# chezmoi đưa nội dung hiện tại vào stdin, script in nội dung mới ra stdout.
+# Chỉ quản lý vài khoá bên dưới; phần còn lại (màu, font, trạng thái hộp thoại...)
+# KDE ghi lại liên tục nên giữ nguyên.
+# Bộ icon được cài từ AUR qua packages.txt (fluent-icon-theme-git).
+# Ghi rõ cả giá trị mặc định để không bị distro (vd. CachyOS) đặt mặc định khác đè lên.
+# Lưu ý: chỉ ghi file, KDE đang chạy có thể cần mở lại app / đăng xuất mới thấy.
+
+set -euo pipefail
+
+tmp=$(mktemp)
+trap 'rm -f "$tmp"' EXIT
+cat > "$tmp"
+
+kwrite="$(command -v kwriteconfig6 || command -v kwriteconfig5 || true)"
+if [ -z "$kwrite" ]; then
+    # Không có KDE: trả nguyên nội dung cũ, không được in rỗng (sẽ xoá trắng file)
+    echo "Không có kwriteconfig6, giữ nguyên kdeglobals." >&2
+    cat "$tmp"
+    exit 0
+fi
+
+set_kde() {
+    "$kwrite" --file "$tmp" --group "$1" --key "$2" "$3"
+}
+
+# Bộ icon (System Settings → Colors & Themes → Icons)
+set_kde Icons Theme Fluent-dark
+
+# App mặc định (System Settings → Default Applications)
+set_kde General TerminalApplication kitty
+set_kde General TerminalService kitty.desktop
+set_kde General BrowserApplication brave-browser.desktop
+
+# Tốc độ animation: 1 = mặc định (nấc giữa); nhỏ hơn = nhanh hơn, 0 = tắt animation
+set_kde KDE AnimationDurationFactor 1
+
+cat "$tmp"
