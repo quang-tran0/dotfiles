@@ -46,3 +46,10 @@ gnome-text-editor
 
 # Theme KDE (chọn trong home/dot_config/modify_private_kdeglobals)
 fluent-icon-theme-git
+
+# Neovim Mason cần để tự cài LSP (html, cssls, jsonls, ts_ls, pyright, intelephense dùng npm;
+# autotools_ls dùng pip; lua_ls, marksman... tải file .zip)
+nodejs
+npm
+python
+unzip
